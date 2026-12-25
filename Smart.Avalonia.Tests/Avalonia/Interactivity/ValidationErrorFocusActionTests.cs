@@ -259,6 +259,35 @@ public sealed class ValidationErrorFocusActionTests
     }
 
     [Fact]
+    public void SearchesControlsWithoutAllocation()
+    {
+        FocusThread.Run(static () =>
+        {
+            // Arrange
+            var panel = new StackPanel();
+            for (var i = 0; i < 100; i++)
+            {
+                panel.Children.Add(new TextBox());
+            }
+
+            Show(panel);
+            var action = new ValidationErrorFocusAction();
+            for (var i = 0; i < 10; i++)
+            {
+                action.Execute(panel, null);
+            }
+
+            // Act
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            action.Execute(panel, null);
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            // Assert
+            Assert.InRange(allocated, 0, 99);
+        });
+    }
+
+    [Fact]
     public void ReturnsFalseWhenIsNotEnabled()
     {
         FocusThread.Run(static () =>

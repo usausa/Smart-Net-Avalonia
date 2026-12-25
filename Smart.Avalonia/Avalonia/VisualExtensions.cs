@@ -13,11 +13,45 @@ public static class VisualExtensions
     public static IEnumerable<T> FindDescendants<T, TState>(this Visual source, TState state, Func<T, TState, bool> predicate)
         where T : Visual
     {
-        foreach (var descendant in source.GetVisualDescendants())
+        Stack<IEnumerator<Visual>>? ancestors = null;
+        var children = source.GetVisualChildren().GetEnumerator();
+        try
         {
-            if ((descendant is T typedDescendant) && predicate(typedDescendant, state))
+            while (true)
             {
-                yield return typedDescendant;
+                if (children.MoveNext())
+                {
+                    var child = children.Current;
+                    if ((child is T typedChild) && predicate(typedChild, state))
+                    {
+                        yield return typedChild;
+                    }
+
+                    var descendants = child.GetVisualChildren();
+                    if (descendants is not ICollection<Visual> { Count: 0 })
+                    {
+                        ancestors ??= new Stack<IEnumerator<Visual>>();
+                        ancestors.Push(children);
+                        children = descendants.GetEnumerator();
+                    }
+                }
+                else if (ancestors is { Count: > 0 })
+                {
+                    children.Dispose();
+                    children = ancestors.Pop();
+                }
+                else
+                {
+                    yield break;
+                }
+            }
+        }
+        finally
+        {
+            children.Dispose();
+            while (ancestors is { Count: > 0 })
+            {
+                ancestors.Pop().Dispose();
             }
         }
     }
@@ -25,11 +59,13 @@ public static class VisualExtensions
     public static T? FindDescendant<T, TState>(this Visual source, TState state, Func<T, TState, bool> predicate)
         where T : Visual
     {
-        foreach (var descendant in source.GetVisualDescendants())
+        var children = source.GetVisualChildren() as IReadOnlyList<Visual> ?? [.. source.GetVisualChildren()];
+        var count = children.Count;
+        for (var i = 0; i < count; i++)
         {
-            if ((descendant is T typedDescendant) && predicate(typedDescendant, state))
+            if (children[i].FindDescendantOrSelf(state, predicate) is { } found)
             {
-                return typedDescendant;
+                return found;
             }
         }
 

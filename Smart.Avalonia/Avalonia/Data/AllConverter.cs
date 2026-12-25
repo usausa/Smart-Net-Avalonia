@@ -20,9 +20,10 @@ public sealed class AllConverter : IMultiValueConverter
             return AvaloniaProperty.UnsetValue;
         }
 
-        foreach (var value in values)
+        var count = values.Count;
+        for (var i = 0; i < count; i++)
         {
-            if (!ConvertToBoolean(value, culture))
+            if (!ConvertToBoolean(values[i], culture))
             {
                 return Invert ? BoxedTrue : BoxedFalse;
             }

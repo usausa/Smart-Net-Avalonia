@@ -31,7 +31,7 @@ public sealed class ValidationErrorFocusAction : StyledElementAction
 
         if (!focused)
         {
-            root.Dispatcher.Post(() => FocusError(root, out _));
+            root.Dispatcher.Post(static x => FocusError((Visual)x!, out _), root);
         }
 
         if (parameter is CancelEventArgs args)
@@ -45,16 +45,19 @@ public sealed class ValidationErrorFocusAction : StyledElementAction
     private static bool FocusError(Visual root, out bool hasErrors)
     {
         hasErrors = false;
-        var target = FindTarget(root, static x => x.GetVisualChildren(), ref hasErrors) ??
+        var target = FindTarget(root, static x => x.GetVisualChildren() as IReadOnlyList<Visual> ?? [.. x.GetVisualChildren()], ref hasErrors) ??
                      FindTarget<ILogical>(root, static x => x.LogicalChildren, ref hasErrors);
         target?.Focus();
         return target is not null;
     }
 
-    private static IInputElement? FindTarget<T>(T parent, Func<T, IEnumerable<T>> getChildren, ref bool hasErrors)
+    private static IInputElement? FindTarget<T>(T parent, Func<T, IReadOnlyList<T>> getChildren, ref bool hasErrors)
     {
-        foreach (var child in getChildren(parent))
+        var children = getChildren(parent);
+        var count = children.Count;
+        for (var i = 0; i < count; i++)
         {
+            var child = children[i];
             if ((child is Control control) && DataValidationErrors.GetHasErrors(control))
             {
                 hasErrors = true;

@@ -39,6 +39,17 @@ public sealed class AllAnyConverterTests
     }
 
     [Fact]
+    public void AllConverterFirstOrLastFalseReturnsFalse()
+    {
+        // Arrange
+        var converter = new AllConverter();
+
+        // Act & Assert
+        Assert.Equal(false, converter.Convert([false, true, true], typeof(bool), null, Culture));
+        Assert.Equal(false, converter.Convert([true, true, false], typeof(bool), null, Culture));
+    }
+
+    [Fact]
     public void AllConverterInvertAllTrueReturnsFalse()
     {
         // Arrange
@@ -77,6 +88,25 @@ public sealed class AllAnyConverterTests
         Assert.Equal(AvaloniaProperty.UnsetValue, result);
     }
 
+    [Fact]
+    public void AllConverterConvertsWithoutAllocation()
+    {
+        // Arrange
+        var converter = new AllConverter();
+        object?[] values = [true, true, true];
+        converter.Convert(values, typeof(bool), null, Culture);
+
+        // Act
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+        {
+            converter.Convert(values, typeof(bool), null, Culture);
+        }
+
+        // Assert
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 99);
+    }
+
     // ---------------------------------------------------------------------------
     // AnyConverter
     // ---------------------------------------------------------------------------
@@ -92,6 +122,17 @@ public sealed class AllAnyConverterTests
 
         // Assert
         Assert.Equal(true, result);
+    }
+
+    [Fact]
+    public void AnyConverterFirstOrLastTrueReturnsTrue()
+    {
+        // Arrange
+        var converter = new AnyConverter();
+
+        // Act & Assert
+        Assert.Equal(true, converter.Convert([true, false, false], typeof(bool), null, Culture));
+        Assert.Equal(true, converter.Convert([false, false, true], typeof(bool), null, Culture));
     }
 
     [Fact]
@@ -144,5 +185,24 @@ public sealed class AllAnyConverterTests
 
         // Assert
         Assert.Equal(AvaloniaProperty.UnsetValue, result);
+    }
+
+    [Fact]
+    public void AnyConverterConvertsWithoutAllocation()
+    {
+        // Arrange
+        var converter = new AnyConverter();
+        object?[] values = [false, false, false];
+        converter.Convert(values, typeof(bool), null, Culture);
+
+        // Act
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+        {
+            converter.Convert(values, typeof(bool), null, Culture);
+        }
+
+        // Assert
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 99);
     }
 }
