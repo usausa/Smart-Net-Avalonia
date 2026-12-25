@@ -23,15 +23,16 @@ public sealed class ValidationErrorFocusAction : StyledElementAction
             return false;
         }
 
-        var hasErrors = false;
-        var target = FindTarget(root, static x => x.GetVisualChildren(), ref hasErrors) ??
-                     FindTarget<ILogical>(root, static x => x.LogicalChildren, ref hasErrors);
+        var focused = FocusError(root, out var hasErrors);
         if (!hasErrors)
         {
             return false;
         }
 
-        target?.Focus();
+        if (!focused)
+        {
+            root.Dispatcher.Post(() => FocusError(root, out _));
+        }
 
         if (parameter is CancelEventArgs args)
         {
@@ -39,6 +40,15 @@ public sealed class ValidationErrorFocusAction : StyledElementAction
         }
 
         return true;
+    }
+
+    private static bool FocusError(Visual root, out bool hasErrors)
+    {
+        hasErrors = false;
+        var target = FindTarget(root, static x => x.GetVisualChildren(), ref hasErrors) ??
+                     FindTarget<ILogical>(root, static x => x.LogicalChildren, ref hasErrors);
+        target?.Focus();
+        return target is not null;
     }
 
     private static IInputElement? FindTarget<T>(T parent, Func<T, IEnumerable<T>> getChildren, ref bool hasErrors)

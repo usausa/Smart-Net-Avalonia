@@ -5,6 +5,7 @@ using System.ComponentModel;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
 using global::Avalonia.Controls.Templates;
+using global::Avalonia.Threading;
 
 [Collection(nameof(FocusThread))]
 public sealed class ValidationErrorFocusActionTests
@@ -144,6 +145,74 @@ public sealed class ValidationErrorFocusActionTests
             // Assert
             Assert.True(listBox.ContainerFromIndex(1)!.IsFocused);
             Assert.Equal(1, listBox.SelectedIndex);
+        });
+    }
+
+    [Fact]
+    public void FocusesControlEnabledAfterExecute()
+    {
+        FocusThread.Run(static () =>
+        {
+            // Arrange
+            var expected = MarkInvalid(new TextBox());
+            var panel = new StackPanel { IsEnabled = false, Children = { new TextBox(), expected, MarkInvalid(new TextBox()) } };
+            Show(panel);
+            var action = new ValidationErrorFocusAction();
+            var args = new CancelEventArgs();
+
+            // Act
+            var result = action.Execute(panel, args);
+            panel.IsEnabled = true;
+            Dispatcher.UIThread.RunJobs();
+
+            // Assert
+            Assert.True((bool)result);
+            Assert.True(expected.IsFocused);
+            Assert.True(args.Cancel);
+        });
+    }
+
+    [Fact]
+    public void IgnoresControlCorrectedAfterExecute()
+    {
+        FocusThread.Run(static () =>
+        {
+            // Arrange
+            var corrected = MarkInvalid(new TextBox());
+            var expected = MarkInvalid(new TextBox());
+            var panel = new StackPanel { IsEnabled = false, Children = { corrected, expected } };
+            Show(panel);
+            var action = new ValidationErrorFocusAction();
+
+            // Act
+            action.Execute(panel, null);
+            DataValidationErrors.ClearErrors(corrected);
+            panel.IsEnabled = true;
+            Dispatcher.UIThread.RunJobs();
+
+            // Assert
+            Assert.True(expected.IsFocused);
+        });
+    }
+
+    [Fact]
+    public void KeepsFocusMovedAfterExecute()
+    {
+        FocusThread.Run(static () =>
+        {
+            // Arrange
+            var other = new TextBox();
+            var panel = new StackPanel { Children = { MarkInvalid(new TextBox()), other } };
+            Show(panel);
+            var action = new ValidationErrorFocusAction();
+
+            // Act
+            action.Execute(panel, null);
+            other.Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            // Assert
+            Assert.True(other.IsFocused);
         });
     }
 
