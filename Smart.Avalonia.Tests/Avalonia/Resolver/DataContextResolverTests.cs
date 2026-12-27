@@ -36,10 +36,11 @@ public sealed class DataContextResolverTests : IDisposable
     }
 
     [Fact]
-    public void DoesNotResolveInDesignMode()
+    public void ResolvesInDesignMode()
     {
         // Arrange
-        ResolveProvider.Default.Provider = new StubProvider(null);
+        var viewModel = new ViewModel();
+        ResolveProvider.Default.Provider = new StubProvider(viewModel);
         DesignModeProperty.SetValue(null, true);
         var control = new Border();
 
@@ -47,16 +48,16 @@ public sealed class DataContextResolverTests : IDisposable
         DataContextResolver.SetType(control, typeof(ViewModel));
 
         // Assert
-        Assert.Null(control.DataContext);
+        Assert.Same(viewModel, control.DataContext);
     }
 
     private sealed class ViewModel;
 
     private sealed class StubProvider : IServiceProvider
     {
-        private readonly object? service;
+        private readonly object service;
 
-        public StubProvider(object? service)
+        public StubProvider(object service)
         {
             this.service = service;
         }
