@@ -62,6 +62,6 @@ public sealed class DataContextResolverTests : IDisposable
             this.service = service;
         }
 
-        public object? GetService(Type serviceType) => service;
+        public object GetService(Type serviceType) => service;
     }
 }
