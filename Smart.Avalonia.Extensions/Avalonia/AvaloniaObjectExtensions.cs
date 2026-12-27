@@ -14,9 +14,9 @@ public static class AvaloniaObjectExtensions
         {
             void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
             {
-                if ((e.Property == property) && (e.NewValue is TValue newValue))
+                if (e.Property == property)
                 {
-                    observer.OnNext(newValue);
+                    observer.OnNext((TValue)e.NewValue!);
                 }
             }
 

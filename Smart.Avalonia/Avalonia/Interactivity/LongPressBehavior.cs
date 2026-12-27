@@ -47,6 +47,7 @@ public sealed class LongPressBehavior : Behavior<Control>
         if (AssociatedObject is not null)
         {
             AssociatedObject.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
+            AssociatedObject.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
             AssociatedObject.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
             AssociatedObject.PointerCaptureLost += OnPointerCaptureLost;
         }
@@ -57,6 +58,7 @@ public sealed class LongPressBehavior : Behavior<Control>
         if (AssociatedObject is not null)
         {
             AssociatedObject.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressed);
+            AssociatedObject.RemoveHandler(InputElement.PointerMovedEvent, OnPointerMoved);
             AssociatedObject.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
             AssociatedObject.PointerCaptureLost -= OnPointerCaptureLost;
         }
@@ -83,6 +85,14 @@ public sealed class LongPressBehavior : Behavior<Control>
             timer.Stop();
             timer.Interval = Duration;
             timer.Start();
+        }
+    }
+
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if ((timer is { IsEnabled: true }) && (AssociatedObject is not null) && !new Rect(AssociatedObject.Bounds.Size).Contains(e.GetPosition(AssociatedObject)))
+        {
+            timer.Stop();
         }
     }
 

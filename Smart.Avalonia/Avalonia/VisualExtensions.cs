@@ -115,11 +115,7 @@ public static class VisualExtensions
         var renderHeight = (int)(bounds.Height * scale);
 
         var renderTarget = new RenderTargetBitmap(new PixelSize(renderWidth, renderHeight), new Vector(96 * scale, 96 * scale));
-
-        using var context = renderTarget.CreateDrawingContext();
-        context.PushTransform(Matrix.CreateScale(scale, scale));
-        visual.Render(context);
-
+        renderTarget.Render(visual);
         return renderTarget;
     }
 }

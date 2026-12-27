@@ -35,6 +35,11 @@ public static class DataContextResolver
 
     private static void HandleTypePropertyChanged(Control control, AvaloniaPropertyChangedEventArgs e)
     {
+        if (Design.IsDesignMode)
+        {
+            return;
+        }
+
         var context = e.NewValue is not null ? ResolveHelper.Resolve((Type)e.NewValue) : null;
 
         var resolved = control.GetValue(ResolvedProperty);
