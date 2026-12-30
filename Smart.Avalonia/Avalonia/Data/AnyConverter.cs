@@ -1,10 +1,11 @@
 namespace Smart.Avalonia.Data;
 
 using System.Globalization;
-using System.Runtime.CompilerServices;
 
 using global::Avalonia;
 using global::Avalonia.Data.Converters;
+
+using Smart.Avalonia.Internal;
 
 public sealed class AnyConverter : IMultiValueConverter
 {
@@ -23,7 +24,12 @@ public sealed class AnyConverter : IMultiValueConverter
         var count = values.Count;
         for (var i = 0; i < count; i++)
         {
-            if (ConvertToBoolean(values[i], culture))
+            if (!BooleanHelper.TryConvert(values[i], culture, out var result))
+            {
+                return AvaloniaProperty.UnsetValue;
+            }
+
+            if (result)
             {
                 return Invert ? BoxedFalse : BoxedTrue;
             }
@@ -31,8 +37,4 @@ public sealed class AnyConverter : IMultiValueConverter
 
         return Invert ? BoxedTrue : BoxedFalse;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool ConvertToBoolean(object? value, CultureInfo culture) =>
-        value is bool boolValue ? boolValue : (value is not null) && System.Convert.ToBoolean(value, culture);
 }

@@ -67,6 +67,19 @@ public sealed class ColorToBrushConverterTests
     }
 
     [Fact]
+    public void ConvertBackImmutableBrushReturnsColor()
+    {
+        // Arrange
+        var converter = new ColorToBrushConverter();
+
+        // Act
+        var result = converter.ConvertBack(Brushes.Red, typeof(Color), null, Culture);
+
+        // Assert
+        Assert.Equal(Colors.Red, result);
+    }
+
+    [Fact]
     public void ConvertBackNullReturnsDoNothing()
     {
         // Arrange

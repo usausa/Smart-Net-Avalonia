@@ -24,9 +24,9 @@ public sealed class MessageTrigger : StyledElementTrigger<Control>
 
     private bool subscribed;
 
-    protected override void OnAttachedToVisualTree()
+    protected override void OnAttached()
     {
-        base.OnAttachedToVisualTree();
+        base.OnAttached();
 
         if (AssociatedObject is not null)
         {
@@ -40,7 +40,7 @@ public sealed class MessageTrigger : StyledElementTrigger<Control>
         }
     }
 
-    protected override void OnDetachedFromVisualTree()
+    protected override void OnDetaching()
     {
         Unsubscribe();
 
@@ -50,7 +50,7 @@ public sealed class MessageTrigger : StyledElementTrigger<Control>
             AssociatedObject.Unloaded -= OnUnloaded;
         }
 
-        base.OnDetachedFromVisualTree();
+        base.OnDetaching();
     }
 
     private void OnLoaded(object? sender, RoutedEventArgs e) => Subscribe();

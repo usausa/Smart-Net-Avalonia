@@ -7,9 +7,11 @@ using System.Runtime.CompilerServices;
 using global::Avalonia;
 using global::Avalonia.Data;
 using global::Avalonia.Data.Converters;
+using global::Avalonia.Metadata;
 
 public sealed class ChainConverter : IValueConverter
 {
+    [Content]
     // ReSharper disable once CollectionNeverUpdated.Global
     public Collection<IValueConverter> Converters { get; } = [];
 

@@ -75,6 +75,40 @@ public sealed class AllAnyConverterTests
         Assert.Equal(true, result);
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    [InlineData(0.5, true)]
+    [InlineData("true", true)]
+    [InlineData("False", false)]
+    [InlineData(DayOfWeek.Monday, true)]
+    [InlineData(null, false)]
+    public void AllConverterConvertsValueToBoolean(object? value, bool expected)
+    {
+        // Arrange
+        var converter = new AllConverter();
+
+        // Act
+        var result = converter.Convert([true, value], typeof(bool), null, Culture);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void AllConverterInvalidValueReturnsUnsetValue()
+    {
+        // Arrange
+        var converter = new AllConverter();
+
+        // Act & Assert
+        foreach (var value in new[] { "abc", string.Empty, 'A', DateTime.Today, DBNull.Value, new object() })
+        {
+            Assert.Equal(AvaloniaProperty.UnsetValue, converter.Convert([true, value], typeof(bool), null, Culture));
+            Assert.Equal(false, converter.Convert([false, value], typeof(bool), null, Culture));
+        }
+    }
+
     [Fact]
     public void AllConverterUnsetValueReturnsUnsetValue()
     {
@@ -172,6 +206,40 @@ public sealed class AllAnyConverterTests
 
         // Assert
         Assert.Equal(false, result);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    [InlineData(0.5, true)]
+    [InlineData("true", true)]
+    [InlineData("False", false)]
+    [InlineData(DayOfWeek.Monday, true)]
+    [InlineData(null, false)]
+    public void AnyConverterConvertsValueToBoolean(object? value, bool expected)
+    {
+        // Arrange
+        var converter = new AnyConverter();
+
+        // Act
+        var result = converter.Convert([false, value], typeof(bool), null, Culture);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void AnyConverterInvalidValueReturnsUnsetValue()
+    {
+        // Arrange
+        var converter = new AnyConverter();
+
+        // Act & Assert
+        foreach (var value in new[] { "abc", string.Empty, 'A', DateTime.Today, DBNull.Value, new object() })
+        {
+            Assert.Equal(AvaloniaProperty.UnsetValue, converter.Convert([false, value], typeof(bool), null, Culture));
+            Assert.Equal(true, converter.Convert([true, value], typeof(bool), null, Culture));
+        }
     }
 
     [Fact]

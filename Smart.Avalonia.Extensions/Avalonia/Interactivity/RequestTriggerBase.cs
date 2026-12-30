@@ -22,9 +22,9 @@ public abstract class RequestTriggerBase<TTrigger, TEventArgs> : StyledElementTr
 
     private bool subscribed;
 
-    protected override void OnAttachedToVisualTree()
+    protected override void OnAttached()
     {
-        base.OnAttachedToVisualTree();
+        base.OnAttached();
 
         if (AssociatedObject is not null)
         {
@@ -38,7 +38,7 @@ public abstract class RequestTriggerBase<TTrigger, TEventArgs> : StyledElementTr
         }
     }
 
-    protected override void OnDetachedFromVisualTree()
+    protected override void OnDetaching()
     {
         Unsubscribe();
 
@@ -48,7 +48,7 @@ public abstract class RequestTriggerBase<TTrigger, TEventArgs> : StyledElementTr
             AssociatedObject.Unloaded -= OnUnloaded;
         }
 
-        base.OnDetachedFromVisualTree();
+        base.OnDetaching();
     }
 
     private void OnLoaded(object? sender, RoutedEventArgs e) => Subscribe();

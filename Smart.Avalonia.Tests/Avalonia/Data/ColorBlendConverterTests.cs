@@ -11,14 +11,14 @@ public sealed class ColorBlendConverterTests
     private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
     [Fact]
-    public void ConvertBlendColorAtZeroRaito()
+    public void ConvertBlendColorAtZeroRatio()
     {
         // Arrange
-        // Raito=0: result should be same as input color
+        // Ratio=0: result should be same as input color
         var converter = new ColorBlendConverter
         {
             Color = Color.FromRgb(255, 255, 255),
-            Raito = 0d
+            Ratio = 0d
         };
         var input = Color.FromRgb(100, 150, 200);
 
@@ -31,15 +31,15 @@ public sealed class ColorBlendConverterTests
     }
 
     [Fact]
-    public void ConvertBlendColorAtOneRaito()
+    public void ConvertBlendColorAtOneRatio()
     {
         // Arrange
-        // Raito=1: result should be same as Color property
+        // Ratio=1: result should be same as Color property
         var target = Color.FromRgb(255, 0, 128);
         var converter = new ColorBlendConverter
         {
             Color = target,
-            Raito = 1d
+            Ratio = 1d
         };
         var input = Color.FromRgb(10, 20, 30);
 
@@ -53,6 +53,22 @@ public sealed class ColorBlendConverterTests
         Assert.Equal(target.B, blended.B);
     }
 
+    [Theory]
+    [InlineData(0d, 100, 200)]
+    [InlineData(0.5d, 150, 150)]
+    [InlineData(1d, 200, 100)]
+    public void ConvertBlendIncludesAlpha(double ratio, byte alpha, byte red)
+    {
+        // Arrange
+        var converter = new ColorBlendConverter { Color = Color.FromArgb(200, 100, 0, 0), Ratio = ratio };
+
+        // Act
+        var result = converter.Convert(Color.FromArgb(100, 200, 0, 0), typeof(Color), null, Culture);
+
+        // Assert
+        Assert.Equal(Color.FromArgb(alpha, red, 0, 0), result);
+    }
+
     [Fact]
     public void ConvertNonColorReturnsUnsetValue()
     {
@@ -60,7 +76,7 @@ public sealed class ColorBlendConverterTests
         var converter = new ColorBlendConverter
         {
             Color = Color.FromRgb(255, 255, 255),
-            Raito = 0.5d
+            Ratio = 0.5d
         };
 
         // Act
@@ -77,7 +93,7 @@ public sealed class ColorBlendConverterTests
         var converter = new ColorBlendConverter
         {
             Color = Color.FromRgb(255, 255, 255),
-            Raito = 0.5d
+            Ratio = 0.5d
         };
 
         // Act
@@ -88,13 +104,13 @@ public sealed class ColorBlendConverterTests
     }
 
     [Fact]
-    public void RaitoOutOfRangeThrows()
+    public void RatioOutOfRangeThrows()
     {
         // Arrange
         var converter = new ColorBlendConverter();
 
         // Act & Assert
-        Assert.Throws<ArgumentOutOfRangeException>(() => converter.Raito = 1.5d);
-        Assert.Throws<ArgumentOutOfRangeException>(() => converter.Raito = -0.1d);
+        Assert.Throws<ArgumentOutOfRangeException>(() => converter.Ratio = 1.5d);
+        Assert.Throws<ArgumentOutOfRangeException>(() => converter.Ratio = -0.1d);
     }
 }

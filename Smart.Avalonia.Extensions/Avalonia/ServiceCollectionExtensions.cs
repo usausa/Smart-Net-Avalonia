@@ -19,7 +19,7 @@ public static class ServiceCollectionExtensions
             {
                 IClassicDesktopStyleApplicationLifetime desktop => desktop.MainWindow ?? throw new InvalidOperationException("MainWindow is not supported."),
                 ISingleViewApplicationLifetime singleViewPlatform => TopLevel.GetTopLevel(singleViewPlatform.MainView) ?? throw new InvalidOperationException("MainView is not supported."),
-                _ => throw new InvalidOperationException("TopLevel element is not found/")
+                _ => throw new InvalidOperationException("TopLevel element is not found.")
             });
 
         services.AddSingleton(sp => sp.GetRequiredService<TopLevel>().StorageProvider);

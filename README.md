@@ -16,7 +16,7 @@
 
 | Package | Note  |
 |-|-|
-| [![NuGet](https://img.shields.io/nuget/v/Usa.Smart.Avalonia.svg)](https://www.nuget.org/packages/Usa.Smart.Avalonia/) | Core libyrary |
+| [![NuGet](https://img.shields.io/nuget/v/Usa.Smart.Avalonia.svg)](https://www.nuget.org/packages/Usa.Smart.Avalonia/) | Core library |
 | [![NuGet](https://img.shields.io/nuget/v/Usa.Smart.Avalonia.Extensions.svg)](https://www.nuget.org/packages/Usa.Smart.Avalonia.Extensions/) | Extension helpers |
 
 ## Link
